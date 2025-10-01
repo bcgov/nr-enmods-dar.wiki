@@ -51,3 +51,8 @@ In order to avoid the desync between the EDT database and AQS reference lists, t
 Another caveat to the database pulldowns is that, both the hourly and nightly jobs check for a process lock. This process lock defines if EDT is busy with another process (for example, processing a file, deleting a file, hourly pull down or nightly pulldown). When the importer is busy with another process, a new process can never be started and it will be skipped until it can be run again.
 
 
+# EDT API
+EDT offers an API that can be used instead of having to use the GUI. In order to get the API key, the user must ask an admin user to to create a key for them. The details on how an admin user can generate this API key can be found in the full user guide in section 6. 
+
+At a high-level, a user can use this API similar to curl command or if wanted to call an AQS API directly. The URL for the API is `${EDTFrontEndURL}/api/v1/file_submissions_api_key` and in the request header, they must include the key-value pair of `x-api-key: ${apiKey}`. Additionally, the API takes as input a **SINGULAR** file (it can be .xlsx or .csv) and so, if the user wished to upload multiple files, they must write a script that can loop through a directory of files and call this API for each file individually.
+
