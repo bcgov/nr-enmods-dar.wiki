@@ -75,3 +75,16 @@ In order to prevent this, the user needs to ensure that all the `startTime` fiel
 When uploading data to an existing field visit, some of the children observations (FIELD RESULTS) get over written. This needs to be kept in mind when uploading FIELD_RESULT data. Before giving a description for why this happens it is important to know that in the local validation step, EDT will check for existing activities, it does this by calling the URL for activities described in the first section on this documentation. Additionally, field results do not have any parent activities and are tied to the field visit directly.
 
 With knowing how activities are validated and the fact that field results do not get validated to check for existence EDT will not flag it as an error that the user uploaded file has duplicate data. So, the file passes validation, when it gets to importing the data, the observation API will overwrite any records that have been previously inserted by another file.
+
+# Notifications
+After a file completes processing, the importer will send out a few email notifications. One email notification is sent out to the user who submitted the file and the other emails are sent out to each unique ministry contact listed in the import file. 
+
+At the end of the email body, the user is given the option to unsubscribe from receiving notifications. They may click on this link, and the importer will save their preference to not send the notification to them. These preferences can be seen via the `Notifications` tab on the `Admin Screen` or the `enmods.notifications` table in the database. For every email that is sent out, EDT will keep a record of the username, email and their preference (true/false). This is done so that an email is not sent out to a user that has opted to unsubscribe from the notifications. 
+
+Once unsubscribed, they will not get any email notifications and the only way to turn on the notifications again is to contact an admin who can update this information from the admin page.
+
+The email body is defined in the following functions in the `notifications.service.ts` file
+1. `sendDataSubmitterNotification`
+2. `sendContactNotification`
+
+As you will see, `sendContactNotification` makes a call to another function named `findMinistryEmail`, this is a helper functions which allows EDT to get the email address of the ministry contact that appears in the file. An important note here is that, emails will **ONLY** be sent out to those user that have been authorized to use EDT. Additionally, there is a case where the same user name (or first and last name) can be linked to an IDIR account and a BCeID account, in this case, EDT will find the users email that is associated to the IDIR account. In simpler terms, email notifications for listed ministry contacts are sent out to **ONLY** IDIR users that have been authorized to use EDT.
