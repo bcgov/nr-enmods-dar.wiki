@@ -72,3 +72,6 @@ There is one case where uploading a file for validation indicates there are no e
 In order to prevent this, the user needs to ensure that all the `startTime` fields in the file are **smaller** than their corresponding `endTime` fields.
 
 ## Field Results being overwritten
+When uploading data to an existing field visit, some of the children observations (FIELD RESULTS) get over written. This needs to be kept in mind when uploading FIELD_RESULT data. Before giving a description for why this happens it is important to know that in the local validation step, EDT will check for existing activities, it does this by calling the URL for activities described in the first section on this documentation. Additionally, field results do not have any parent activities and are tied to the field visit directly.
+
+With knowing how activities are validated and the fact that field results do not get validated to check for existence EDT will not flag it as an error that the user uploaded file has duplicate data. So, the file passes validation, when it gets to importing the data, the observation API will overwrite any records that have been previously inserted by another file.
