@@ -90,3 +90,6 @@ The email body is defined in the following functions in the `notifications.servi
 These two functions will help in changing the body of the email that is being sent out to the data submitter and to the ministry contacts.
 
 As you will see, `sendContactNotification` makes a call to another function named `findMinistryEmail`, this is a helper functions which allows EDT to get the email address of the ministry contact that appears in the file. An important note here is that, emails will **ONLY** be sent out to those user that have been authorized to use EDT. Additionally, there is a case where the same user name (or first and last name) can be linked to an IDIR account and a BCeID account, in this case, EDT will find the users email that is associated to the IDIR account. In simpler terms, email notifications for listed ministry contacts are sent out to **ONLY** IDIR users that have been authorized to use EDT.
+
+# System Admin Notes
+The system admin should note that when adding new values (or editing existing ones) to the AQS references lists the "code" attribute of the new record should be in all caps and be delimited by underscores (if necessary). For example, if the record defines "mean" then the code attribute should be saved as "MEAN". Additionally, if the record defines "average depth" then the code attribute should be saved as "AVERAGE_DEPTH".
