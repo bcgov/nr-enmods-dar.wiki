@@ -93,3 +93,9 @@ As you will see, `sendContactNotification` makes a call to another function name
 
 # System Admin Notes
 The system admin should note that when adding new values (or editing existing ones) to the AQS references lists the "code" attribute of the new record should be in all caps and be delimited by underscores (if necessary). For example, if the record defines "mean" then the code attribute should be saved as "MEAN". Additionally, if the record defines "average depth" then the code attribute should be saved as "AVERAGE_DEPTH".
+
+This is required only for the following references lists:
+1. Detection Conditions
+2. Data Classifications
+3. Preservatives
+4. Sample Fractions
