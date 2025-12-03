@@ -141,9 +141,13 @@ The service provides methods to:
 Queued files are processed in order, and their status is updated as they move through validation and import steps.
 
 # Deletions
+Users with the EDT Delete or EDT Admin roles are authorized to perform delete operations on uploaded files. A "delete" refers specifically to the removal of data that was inserted into AQI via a submission file — it does not delete the file itself AND it does not delete records coming from other sources (other submission files or manual inserts into AQS). When an authorized user clicks the delete icon next to a file with the status “SUBMITTED,” that file is placed into a deletion queue with the status "DEL QUEUED". 
 
-Deletions are handled by marking files with a special status (e.g., "DEL QUEUED") and then removing them using the `deleteFile` method.
-This method calls the underlying file submissions service to remove both the file record and any associated data.
+This queue is checked every five minutes. If any files are found in the queue, the deletion process begins. During this time, the submission queue is paused to prevent potential race conditions between data insertion and deletion. 
+
+When a file is successfully submitted, EDT keep track of all the GUIDs that were created via this file during the submission process. So, a delete operation, will prompt EDT to search for these saved GUIDs. Once the GUIDs have been identified, EDT deletes the data in reverse hierarchical order — starting with Observations, followed by Specimens, Activities, and finally Field Visits. It is important to note that the deletion runs in a sequential order, i.e., it will delete all the observations one GUID at a time, then all specimens one GUID at a time, etc.
+
+In simple terms, this approach ensures that child records are deleted before their parent records — effectively deleting from the bottom up in the data hierarchy. 
 
 # Local Validation
 
