@@ -63,19 +63,19 @@ General template for activity name:
 > <User Supplied Activity Name><sep><QC Type><sep><Depth Upper><Hyphen><Depth Lower>m<sep><Medium><sep><Location ID><sep><Observed Datetime>
 
 ## Case 1: Only Depth Lower is missing -- use Depth Upper
-> <User Supplied Activity Name><sep><QC Type><sep><Depth Upper>m<sep><Medium><sep><Location ID><sep><Observed Datetime>
+    `<User Supplied Activity Name><sep><QC Type><sep><Depth Upper>m<sep><Medium><sep><Location ID><sep><Observed Datetime>`
 
 ## Case 2: Only Depth Upper is missing -- use Depth Lower
-> <User Supplied Activity Name><sep><QC Type><sep><Depth Lower>m<sep><Medium><sep><Location ID><sep><Observed Datetime>
+    `<User Supplied Activity Name><sep><QC Type><sep><Depth Lower>m<sep><Medium><sep><Location ID><sep><Observed Datetime>`
 
 ## Case 3: Both Depths missing -- don't use depth at all
-> <User Supplied Activity Name><sep><QC Type><sep><Medium><sep><Location ID><sep><Observed Datetime>
+    `<User Supplied Activity Name><sep><QC Type><sep><Medium><sep><Location ID><sep><Observed Datetime>`
 
 ## Case 4: Activity name and Depths missing -- don't include any of those
-> <QC Type><sep><Medium><sep><Location ID><sep><Observed Datetime>
+    `<QC Type><sep><Medium><sep><Location ID><sep><Observed Datetime>`
 
 ## Case 5: All fields present
-> <User Supplied Activity Name><sep><QC Type><sep><Depth Upper><Hyphen><Depth Lower>m<sep><Medium><sep><Location ID><sep><Observed Datetime>
+    `<User Supplied Activity Name><sep><QC Type><sep><Depth Upper><Hyphen><Depth Lower>m<sep><Medium><sep><Location ID><sep><Observed Datetime>`
 
 # Data Refresh
 In the validation section, the 14 tables that are not hard-coded are being populated and/or updated by a data pull down. Effectively, the importer calls the appropriate API provided by AQS to get all the data for that reference list and inserts it in the database table. This pulldown happens every hour and any **NEW** records created in that reference list will be added to the database table.
