@@ -48,6 +48,10 @@ When inserting data into AQS, EDT handles different data classifications differe
 
 > Field Visit --> Activity --> Specimen --> Observation
 
+The data classification of `FIELD_RESULT` is the only one that DOES NOT require the insertion of an Activity. This is because in AQS, a `FIELD_RESULT` is essentially an Observation record. Furthermore, when the data classification is `VERTICAL_PROFILE` the importer will not insert a Specimen for it.
+
+EDT is only responsible for creating the records for Visits, Activities and Specimens. As the file is parsed, EDT creates an Observation file which contains column ONLY associated to observations. When its time to import the observations, EDT will send that file to the `observationimport` API provided by AQS. This API call is responsible for creating the observation records in AQS. The API is built such that it will find the appropriate parent record for each observation and link the records to each other.
+
 # Data Refresh
 In the validation section, the 14 tables that are not hard-coded are being populated and/or updated by a data pull down. Effectively, the importer calls the appropriate API provided by AQS to get all the data for that reference list and inserts it in the database table. This pulldown happens every hour and any **NEW** records created in that reference list will be added to the database table.
 
