@@ -43,6 +43,10 @@ For every row, the importer is checking to see if any field visit exists for tha
 
 For every row, the importer is checking to see if any activities exist for that given location, at that given time, with that given name. If an activity exists this will be considered an ERROR and the file will be REJECTED. It is important to note that this check WILL NOT be done for FIELD_RESULTs as they are essentially observations. That being said, because the importer does not flag this as a duplicate record, if an upload file references and already existing FIELD_RESULT, then the upload file will overwrite the existing FIELD_RESULT data.
 
+# Import
+When inserting data into AQS, EDT handles different data classifications differently. Before getting into that, imperative to know that EDT will insert data in the following hierarchy:
+
+> Field Visit --> Activity --> Specimen --> Observation
 
 # Data Refresh
 In the validation section, the 14 tables that are not hard-coded are being populated and/or updated by a data pull down. Effectively, the importer calls the appropriate API provided by AQS to get all the data for that reference list and inserts it in the database table. This pulldown happens every hour and any **NEW** records created in that reference list will be added to the database table.
