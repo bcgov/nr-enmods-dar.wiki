@@ -59,7 +59,7 @@ If the data classification is `FIELD_RESULT` or `VERTICAL_PROFILE` then EDT will
 The section below will describe how the custom activity name is generated.
 
 # Activity Names
-General template for activity name: 
+General template for activity name:\n 
     `<User Supplied Activity Name><sep><QC Type><sep><Depth Upper><Hyphen><Depth Lower>m<sep><Medium><sep><Location ID><sep><Observed Datetime>`
 
 ## Case 1: Only Depth Lower is missing -- use Depth Upper
