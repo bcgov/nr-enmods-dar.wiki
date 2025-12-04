@@ -52,6 +52,31 @@ The data classification of `FIELD_RESULT` is the only one that DOES NOT require 
 
 EDT is only responsible for creating the records for Visits, Activities and Specimens. As the file is parsed, EDT creates an Observation file which contains column ONLY associated to observations. When its time to import the observations, EDT will send that file to the `observationimport` API provided by AQS. This API call is responsible for creating the observation records in AQS. The API is built such that it will find the appropriate parent record for each observation and link the records to each other.
 
+Before the import is done, EDT generates activity names as per the data classification. EDT will assign the custom activity name ONLY if the data classification is `LAB`, `SURROGATE_RESULT`, `ACTIVITY_RESULT` or `FIELD_SURVEY`.
+
+If the data classification is `FIELD_RESULT` or `VERTICAL_PROFILE` then EDT will blank out the activity name. When this happens, AQS will assign the generated activity a name (this only applies to `VERTICAL_PROFILE` as `FIELD_RESULT` is an observation record).
+
+The section below will describe how the custom activity name is generated.
+
+# Activity Names
+General template for activity name: 
+> <User Supplied Activity Name><sep><QC Type><sep><Depth Upper><Hyphen><Depth Lower>m<sep><Medium><sep><Location ID><sep><Observed Datetime>
+
+## Case 1: Only Depth Lower is missing -- use Depth Upper
+> <User Supplied Activity Name><sep><QC Type><sep><Depth Upper>m<sep><Medium><sep><Location ID><sep><Observed Datetime>
+
+## Case 2: Only Depth Upper is missing -- use Depth Lower
+> <User Supplied Activity Name><sep><QC Type><sep><Depth Lower>m<sep><Medium><sep><Location ID><sep><Observed Datetime>
+
+## Case 3: Both Depths missing -- don't use depth at all
+> <User Supplied Activity Name><sep><QC Type><sep><Medium><sep><Location ID><sep><Observed Datetime>
+
+## Case 4: Activity name and Depths missing -- don't include any of those
+> <QC Type><sep><Medium><sep><Location ID><sep><Observed Datetime>
+
+## Case 5: All fields present
+> <User Supplied Activity Name><sep><QC Type><sep><Depth Upper><Hyphen><Depth Lower>m<sep><Medium><sep><Location ID><sep><Observed Datetime>
+
 # Data Refresh
 In the validation section, the 14 tables that are not hard-coded are being populated and/or updated by a data pull down. Effectively, the importer calls the appropriate API provided by AQS to get all the data for that reference list and inserts it in the database table. This pulldown happens every hour and any **NEW** records created in that reference list will be added to the database table.
 
