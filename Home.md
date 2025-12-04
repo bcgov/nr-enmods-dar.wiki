@@ -59,6 +59,8 @@ EDT offers an API that can be used instead of having to use the GUI. In order to
 
 At a high-level, a user can use this API similar to curl command or if wanted to call an AQS API directly. The URL for the API is `${EDTFrontEndURL}/api/v1/file_submissions_api_key` and in the request header, they must include the key-value pair of `x-api-key: ${apiKey}`. Additionally, the API takes as input a **SINGULAR** file (it can be .xlsx or .csv) and so, if the user wished to upload multiple files, they must write a script that can loop through a directory of files and call this API for each file individually.
 
+The API has a usage limit which can be updated via an openshift environment variable (`API_KEY_RATE_LIMIT_PER_MINUTE`). This environment variable defines how many times an API can be used within an minute. The reason for this is to prevent API users from overloading the system with file submissions. If an API user attempts to make a submission that exceeds the per minute limit, they will be given an error message of `Rate limit exceeded`.
+
 # Known Failure Conditions
 There are a couple of conditions that may confuse the user about the behavior of EDT. This section will list each of those conditions and explain briefly what is going on.
 
