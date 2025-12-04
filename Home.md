@@ -60,7 +60,7 @@ The section below will describe how the custom activity name is generated.
 
 # Activity Names
 General template for activity name: 
-> <User Supplied Activity Name><sep><QC Type><sep><Depth Upper><Hyphen><Depth Lower>m<sep><Medium><sep><Location ID><sep><Observed Datetime>
+    `<User Supplied Activity Name><sep><QC Type><sep><Depth Upper><Hyphen><Depth Lower>m<sep><Medium><sep><Location ID><sep><Observed Datetime>`
 
 ## Case 1: Only Depth Lower is missing -- use Depth Upper
     `<User Supplied Activity Name><sep><QC Type><sep><Depth Upper>m<sep><Medium><sep><Location ID><sep><Observed Datetime>`
