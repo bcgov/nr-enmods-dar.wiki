@@ -1,3 +1,6 @@
+# User Sessions
+When a user logs into the system they are given an AUTH token, the expiry of this token is 5 minutes, after which the token will be invalidated and the user will need to sign back in. To avoid asking the user log in every 5 minutes, EDT uses refresh tokens. Every 30 seconds EDT will check if the AUTH token will expire in the next 60 seconds, if the result of that check is `true` then EDT will use the refresh token to extend the expiry of the AUTH token. The refresh token has an expiry of 30 minutes, however, if the user keeps performing actions on the application then they can have a valid session indefinitely. 
+
 # Validation
 This section will go over some of the local validation rules that the import puts the file through when it is uploaded. It is a high-level description of the first step of the validation process. When looking at the code, all of these steps are in the function called `localValidation`. Additionally, EDT also splits the import file into an observation file which is then sent to the observations API for validation which is handled by AQS.
 
