@@ -137,3 +137,5 @@ This is required only for the following references lists:
 2. Data Classifications
 3. Preservatives
 4. Sample Fractions
+
+Furthermore, when editing existing units or adding new ones to AQS, the system admin must ensure that the name field MUST include a hyphen. When EDT does the data refresh, it will look for this name field and split it at the hyphen, the value before the hyphen is stored in the database table (aqi_units) as the edt_unit column. This column is used to validate the units entered by the user. Essentially, this is done so that a data file can have units like m2 instead of m² saving the data submitter the effort of trying to add the superscripts. Thus, when adding/editing units, the "name" field in AQS would look like "m2 - Square metres".
