@@ -98,6 +98,37 @@ The API has a usage limit which can be updated via an openshift environment vari
 
 Currently the rate limit is 10 files per 5 minutes. In order to change the number of files allowed in the time window, the admin user can update the environment variable mentioned above. However, if they wish to update the time window itself, they will need to update the environment variable named `API_KEY_RATE_LIMIT_WINDOW_MINUTES`.
 
+## Generating API Token
+Creating/Revoking/Viewing API key stats requires connecting to the database in the OpenShift environment. To connect to the database:
+1. First get the password from the database: https://console.apps.silver.devops.gov.bc.ca/k8s/ns/b9dd81-test/secrets/nr-enmods-dar-test-database (there are two passwords here, they’re both the same so you can use either of them).
+2. Navigate to here: https://console.apps.silver.devops.gov.bc.ca/k8s/ns/b9dd81-test/pods/nr-enmods-dar-test-bitnami-pg-0/terminal
+3. Connect to the database: 
+> Type in the command “psql -h localhost -U postgres -d postgres” 
+> You’ll be prompted for the password, use the password from step 1 above 
+
+Now that you are connected to the database, you can create, revoke, and view the keys by issuing SQL commands.
+
+Use an insert script to create new API key (see below for an example). 
+* The username is just a way to identify who is using the API.  It’s not mapped to anything, so you can use whatever you want. 
+* The email address needs to be text 
+* The organization name needs to be text 
+* And the create/update user ids should be text (this is just for auditing, so best to use a name that identifies the person running the scripts). 
+
+Example command: 
+` INSERT INTO enmods.api_keys ( `
+    `username, `
+    `email_address, `
+    `organization_name, `
+    `create_user_id, `
+    `update_user_id `
+`) VALUES ( `
+    `'myUserName', `
+    `'user@mail.com', `
+    `'myOrgname', `
+    `'userCreationName', `
+    `‘userCreationName’ `
+`);` 
+
 # Known Failure Conditions
 There are a couple of conditions that may confuse the user about the behavior of EDT. This section will list each of those conditions and explain briefly what is going on.
 
