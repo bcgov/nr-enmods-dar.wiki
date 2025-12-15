@@ -96,6 +96,8 @@ At a high-level, a user can use this API similar to curl command or if wanted to
 
 The API has a usage limit which can be updated via an openshift environment variable (`API_KEY_RATE_LIMIT_PER_MINUTE`). This environment variable defines how many times an API can be used within an minute. The reason for this is to prevent API users from overloading the system with file submissions. If an API user attempts to make a submission that exceeds the per minute limit, they will be given an error message of `Rate limit exceeded`.
 
+Currently the rate limit is 10 files per 5 minutes. In order to change the number of files allowed in the time window, the admin user can update the environment variable mentioned above. However, if they wish to update the time window itself, they will need to update the logic in the file `file_submission_api_key.controller.ts` - specifically lines 123-128 in the `create` function.
+
 # Known Failure Conditions
 There are a couple of conditions that may confuse the user about the behavior of EDT. This section will list each of those conditions and explain briefly what is going on.
 
