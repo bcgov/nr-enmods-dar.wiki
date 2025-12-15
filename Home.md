@@ -135,7 +135,7 @@ Use the following commands to view all the existing API keys:
 
 ## Revoking API Keys
 To revoke a users API Key the admin must run the following command:
-`UPDATE enmods.api_keys SET revoked_date = now(), enabled_ind = false, revoked_by = '{admin_user_name}', update_user_id = '{admin_user_name}' WHERE api_key_id = '{api_key_id};'
+`UPDATE enmods.api_keys SET revoked_date = now(), enabled_ind = false, revoked_by = '{admin_user_name}', update_user_id = '{admin_user_name}' WHERE api_key_id = '{api_key_id};`
 
 # Known Failure Conditions
 There are a couple of conditions that may confuse the user about the behavior of EDT. This section will list each of those conditions and explain briefly what is going on.
