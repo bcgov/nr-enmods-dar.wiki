@@ -79,7 +79,7 @@ General template for activity name:<br>
 ## Case 5: All fields present
     `<User Supplied Activity Name><sep><QC Type><sep><Depth Upper><Hyphen><Depth Lower>m<sep><Medium><sep><Location ID><sep><Observed Datetime>`
 
-# Data Refresh
+# Data Pulldown/Refresh
 In the validation section, the 14 tables that are not hard-coded are being populated and/or updated by a data pull down. Effectively, the importer calls the appropriate API provided by AQS to get all the data for that reference list and inserts it in the database table. This pulldown happens every hour and any **NEW** records created in that reference list will be added to the database table.
 
 A caveat here is that, the hourly pull down **DOES NOT** account for list items that have been deleted in AQS. For example, if a user deletes an analysis method in AQS, the database table will not reflect that change, i.e., the analysis method will remain in the database table. Additionally, if the deleted analysis method is re-created, then the pull down will create that record. However, now there are two records for the same analysis method in the EDT database. This will cause some validation errors.
