@@ -84,10 +84,9 @@ In the validation section, the 14 tables that are not hard-coded are being popul
 
 A caveat here is that, the hourly pull down **DOES NOT** account for list items that have been deleted in AQS. For example, if a user deletes an analysis method in AQS, the database table will not reflect that change, i.e., the analysis method will remain in the database table. Additionally, if the deleted analysis method is re-created, then the pull down will create that record. However, now there are two records for the same analysis method in the EDT database. This will cause some validation errors.
 
-In order to avoid the desync between the EDT database and AQS reference lists, there is another cron job that runs every night at 3am. This cron job is responsible for deleting **ALL** the data in the 14 database tables and re-creating them based on what is in AQS. Essentially, it is doing a data refresh to stay up-to-date with AQS.
+In order to avoid the desync between the EDT database and AQS reference lists, there is a maintenance window of 12am - 4am every day. In this maintenance window, when EDT is free (i.e., not processing any files), EDT will delete **ALL** the data in the 14 database tables and re-create them based on what is in AQS. Essentially, it is doing a data refresh to stay up-to-date with AQS.
 
-Another caveat to the database pulldowns is that, both the hourly and nightly jobs check for a process lock. This process lock defines if EDT is busy with another process (for example, processing a file, deleting a file, hourly pull down or nightly pulldown). When the importer is busy with another process, a new process can never be started and it will be skipped until it can be run again.
-
+The maintenance window is 4 hours long to give EDT enough time every day to perform the data refresh. If files are being processed during the window, then EDT will wait for the current file to finish, and, before going to the next file, it will do the data refresh.
 
 # EDT API
 EDT offers an API that can be used instead of having to use the GUI. In order to get the API key, the user must ask an admin user to to create a key for them. The details on how an admin user can generate this API key can be found in the full user guide in section 6. 
