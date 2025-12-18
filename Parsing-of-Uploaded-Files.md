@@ -151,21 +151,99 @@ In simple terms, this approach ensures that child records are deleted before the
 
 # Local Validation
 
-Local validation is performed before any remote API calls. It checks:
+# Validation Rules Documentation
 
-- Required fields are present and not empty
-- Date fields are valid ISO8601 and not in the future
-- Numeric fields contain valid numbers
-- Referential integrity against code tables (e.g., locations, projects, mediums, etc.)
-- Business rules (e.g., only one visit per location per day, correct units, valid QC types, etc.)
-- Errors are collected and reported back to the user. If any errors are found, the file is rejected and error logs are saved.
+This document outlines all the validation rules and data cleaning logic implemented in `file_parse_and_validation.service.ts` for the file import and processing routines. It includes both field-level validation and data cleaning based on data classification.
 
-# Remote Dryrun Validation
+---
 
-After local validation, the system performs a remote dryrun validation by calling external AQI APIs.
-This step simulates the import of observations without actually saving them, allowing the system to catch errors that only the remote service can detect (e.g., cross-entity validation, external referential integrity).
+## 1. Field-Level Validation Rules
 
-The results of the dryrun are merged with local validation errors. If any errors are found, the file is rejected and error logs are saved.
+### 1.1. Date and Time Fields
+- **Fields:** `FieldVisitStartTime`, `FieldVisitEndTime`, `ObservedDateTime`, `ObservedDateTimeEnd`, `AnalyzedDateTime`, `LabArrivalDateandTime`, `LabPreparedDateTime`
+- **Rules:**
+  - Must be valid ISO 8601 date-time strings.
+  - Must include a timezone offset (`+hh:mm` or `-hh:mm`).
+  - Year must not be greater than the current year.
+  - `FieldVisitStartTime` must not be after `FieldVisitEndTime`.
+  - `ObservedDateTime` must not be after `ObservedDateTimeEnd`.
+  - For `FIELD_RESULT` or `VERTICAL_PROFILE`, `FieldVisitStartTime` must equal `ObservedDateTime`.
+
+### 1.2. Numerical Fields
+- **Fields:** `DepthUpper`, `DepthLower`, `ResultValue`, `MethodDetectionLimit`, `MethodReportingLimit`, `LabArrivalTemperature`
+- **Rules:**
+  - Must be valid numbers (integer or float).
+
+### 1.3. Unit Fields
+- **Fields:** `ResultUnit`, `Depth Unit`
+- **Rules:**
+  - Must be present and valid if required by the context.
+
+### 1.4. Lookup/Reference Fields
+- **Fields:** `SamplingAgency`, `Project`, `LocationID`, `FieldPreservative`, `CollectionMethod`, `Medium`, `DetectionCondition`, `Fraction`, `ResultStatus`, `ResultGrade`, `TissueType`, `QCType`, `SpecimenName`, `AnalyzingAgency`, `AnalysisMethod`
+- **Rules:**
+  - Must exist in the corresponding code/lookup tables (validated via API/database lookup).
+  - If not found, an error is logged.
+
+### 1.5. Conditional/Contextual Rules
+- **CompositeStat:**
+  - If present, must be valid for the given `DataClassification`.
+- **FieldFiltered:**
+  - For `LAB` or `SURROGATE_RESULT`, must be blank.
+- **SourceOfRoundedValue, RoundedValue, RoundingSpecification:**
+  - If `SourceOfRoundedValue` is provided, `RoundedValue` and `RoundingSpecification` must be consistent with its value.
+- **QCType, TissueType, SpecimenName:**
+  - For `LAB` or `SURROGATE_RESULT`, must be present and valid.
+
+### 1.6. Visit and Activity Uniqueness
+- Only one visit per location per day is allowed.
+- Visit/activity existence is checked via API calls; duplicates or missing records are flagged.
+
+---
+
+## 2. Data Cleaning Based on Data Classification
+
+The function `cleanRowBasedOnDataClassification(rowData)` applies the following logic:
+
+### 2.1. General Cleaning
+- Converts the following fields to uppercase and/or replaces spaces with underscores:
+  - `QCType`, `DataClassification`, `DetectionCondition`, `FieldPreservative`
+- `Fraction` is converted to uppercase.
+- `ActivityName` is reformulated using a custom logic based on several fields.
+
+### 2.2. For `LAB` or `SURROGATE_RESULT`
+- Set the following fields to blank or default values:
+  - `ObservationID`, `FieldDeviceID`, `FieldDeviceType`, `SamplingContextTag`, `LimitType`, `ActivityID` = ""
+  - `ResultStatus` = "Preliminary"
+  - `ResultGrade` = "Ungraded"
+  - `ActivityName` = reformulated value
+  - `TissueType` = `rowData.TissueType` if `Medium` is "Animal - Fish", else blank
+
+### 2.3. For `FIELD_RESULT`, `ACTIVITY_RESULT`, `VERTICAL_PROFILE`, `FIELD_SURVEY`
+- Set the following fields to blank or default values:
+  - `ObservationID`, `SamplingContextTag`, `LimitType`, `ActivityID` = ""
+  - `ResultStatus` = "Preliminary"
+  - `ResultGrade` = "Ungraded"
+  - `ActivityName` =
+    - For `ACTIVITY_RESULT`: reformulated value
+    - For `FIELD_SURVEY`: reformulated value + ";FS"
+    - Otherwise: blank
+  - `FieldFiltered`, `FieldFilteredComment`, `FieldPreservative`, `Fraction`, `LabArrivalTemperature`, `LabQualityFlag`, `LabArrivalDateandTime`, `LabPreparedDateTime`, `LabSampleID`, `LabDilutionFactor`, `QCSourceActivityName`, `AnalyzingAgency`, `AnalysisMethod`, `AnalyzedDateTime`, `QCType`, `CompositeStat`, `TissueType` = ""
+  - `SpecimenName` = `rowData.SpecimenName` if `FIELD_SURVEY`, else blank
+  - `BioLifeStage` = `rowData.BioLifeStage` if `FIELD_SURVEY`, else blank
+
+---
+
+## 3. Error Handling
+- For each validation failure, an error log is created with the row number, error type, and a descriptive message.
+- If a runtime error occurs during validation, a generic error message is logged for the affected field.
+
+---
+
+## 4. Additional Notes
+- All validations are performed per row during file import.
+- Some validations involve API/database lookups for reference data.
+- Data cleaning ensures that only relevant fields are populated based on the data classification, and all others are set to blank or default values as required by business rules.
 
 # References
 See the `formulateActivityName` and `cleanRowBasedOnDataClassification` methods in `file_parse_and_validation.service.ts` for the exact implementation.
