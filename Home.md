@@ -181,3 +181,16 @@ This is required only for the following references lists:
 4. Sample Fractions
 
 Furthermore, when editing existing units or adding new ones to AQS, the system admin must ensure that the name field MUST include a hyphen. When EDT does the data refresh, it will look for this name field and split it at the hyphen, the value before the hyphen is stored in the database table (aqi_units) as the edt_unit column. This column is used to validate the units entered by the user. Essentially, this is done so that a data file can have units like m2 instead of m² saving the data submitter the effort of trying to add the superscripts. Thus, when adding/editing units, the "name" field in AQS would look like "m2 - Square metres".
+
+# Restarting EDT
+If EDT seems to have a large queue and it looks like no files from the queue are being picked up for processing, a good place to begin diagnosing the issue would be to log into OpenShift and look at the logs.
+
+Before doing this, the admin user must ensure that they have access to the EDT-openshift namespace in PROD. Once they have access, they can login and see the various information about the application.
+
+When logged in, they can navigate to the "Workflows" tab on the left hand panel, here they will see two various options, the most import option here is "Deployments". When they go to Deployments, they will see an item for the frontend, backend and the database. Most of the time the issue would be found in the backend deployment. 
+
+Clicking the backend deployment will take them to a new page where they will see metrics related to the backend. On this page, they can click the "Pods" tab and click the only item listed in the table. The Pod will have more detailed information and will allow the user to see the "Logs". In the logs they will be able to see exactly what is going on in EDT. It looks like its "stuck" then a quick way to get it un-stuck would be to go back to the backend deployment page. On this page they will see a blue circle and two arrows beside it:
+* To stop the application, they click the arrow down and wait until it says "Scaled to 0"
+* To start it again, they click the arrow up and wait until it says "Scaled to 1"
+![alt](url)
+<img width="1044" height="590" alt="Screenshot 2025-12-18 132828" src="https://github.com/user-attachments/assets/46580173-a7fd-4c20-8d01-27781011ef19" />
