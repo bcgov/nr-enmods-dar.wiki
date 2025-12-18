@@ -149,8 +149,6 @@ When a file is successfully submitted, EDT keep track of all the GUIDs that were
 
 In simple terms, this approach ensures that child records are deleted before their parent records — effectively deleting from the bottom up in the data hierarchy. 
 
-# Local Validation
-
 # Validation Rules Documentation
 
 This document outlines all the validation rules and data cleaning logic implemented in `file_parse_and_validation.service.ts` for the file import and processing routines. It includes both field-level validation and data cleaning based on data classification.
