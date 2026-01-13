@@ -151,6 +151,17 @@ When uploading data to an existing field visit, some of the children observation
 
 With knowing how activities are validated and the fact that field results do not get validated to check for existence EDT will not flag it as an error that the user uploaded file has duplicate data. So, the file passes validation, when it gets to importing the data, the observation API will overwrite any records that have been previously inserted by another file.
 
+## SURROGATE_RESULTs causing partial uploads
+There is a case in which EDT will consider that a file has duplicate data and will rollback the file and REJECT it. The issue arises when the import file has records with the data classification of `LAB` and `SURROGATE_RESULT`. In this case, the error message will look like `ERROR: Row XX: PartialUpload - Issued a rollback as a partial upload was detected. Cause of partial upload: The ID is already in use.`. This happens when the activity name for two results are the same as AQS does not allow for multiple activities with the same name. 
+
+Referring to the section that provides details on how activity names are created, there is a case where the two names are identical for `LAB` and `SURROGATE_RESULT`. To avoid this error, users could do any of the following with their `SURROGATE_RESULT` records:
+
+1. Make the QC Type for `SURROGATE_RESULT` `SPIKE` -- this is the preferred solution.
+2. Add an additional string to the Activity Name column. For example, 'surrogate'.
+3. Adjust the `Observed DateTime` by 1 minute.
+
+All of these solutions allow EDT to create two activities one for the regular lab results and a second for the surrogate results which eliminates the duplication problem.
+
 # Notifications
 After a file completes processing, the importer will send out a few email notifications. One email notification is sent out to the user who submitted the file and the other emails are sent out to each unique ministry contact listed in the import file. These emails are being sent from `enmodshelp@gov.bc.ca`.
 
