@@ -39,9 +39,16 @@ _/v1/fieldvisits?samplingLocationIds=${locationGUID.samplingLocation.id}&start-s
 
 For every row, the importer is checking to see if any field visit exists for that given location at that given day. If there is field visit for that entire day, the importer will then call the API with the second URL to check if a field visit exits for that specific time. If a visit is found, this is considered a WARNING and the importer will allow the row to be passed.
 
-1. Field Activity – /v1/activities?samplingLocationIds=${locationId}&fromStartTime=${observedDatTime}&toStartTime=${observedDateTime}&customId=${ActivityName} 
+1. Field Activity – /v1/activities?samplingLocationIds=${locationId}&fromStartTime=${observedDatTime}&toStartTime=${observedDateTime}&customId=${ActivityName}&activityTypes=${ActivityType}
 
-For every row, the importer is checking to see if any activities exist for that given location, at that given time, with that given name. If an activity exists this will be considered an ERROR and the file will be REJECTED. It is important to note that this check WILL NOT be done for FIELD_RESULTs as they are essentially observations. That being said, because the importer does not flag this as a duplicate record, if an upload file references and already existing FIELD_RESULT, then the upload file will overwrite the existing FIELD_RESULT data.
+The activity type is determined based on the data classification for the given record. The following is the mapping of the data classification to the activity type:
+1. `VERTICAL_PROFILE` --> `SAMPLE_INTEGRATED_VERTICAL_PROFILE`
+2. `FIELD_SURVEY` --> `FIELD_SURVEY`
+3. `SURROGATE_RESULT` --> `SPIKE`
+
+Note: `LAB` does NOT get the activity type and neither does `FIELD_RESULT`.
+
+For every row, the importer is checking to see if any activities exist for that given location, at that given time, with that given name and for that activity type. If an activity exists this will be considered an ERROR and the file will be REJECTED. It is important to note that this check WILL NOT be done for FIELD_RESULTs as they are essentially observations. That being said, because the importer does not flag this as a duplicate record, if an upload file references and already existing FIELD_RESULT, then the upload file will overwrite the existing FIELD_RESULT data.
 
 # Import
 When inserting data into AQS, EDT handles different data classifications differently. Before getting into that, imperative to know that EDT will insert data in the following hierarchy:
