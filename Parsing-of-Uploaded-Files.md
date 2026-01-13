@@ -143,13 +143,13 @@ The beginFileValidation method is a scheduled cron job that runs every minute. I
 - Attempts to acquire a lock for file processing to prevent concurrent operations.
 - If the lock cannot be acquired, the function exits.
 
-### 3. AQI Health Check
-- Performs a health check on the AQI service before processing files.
-- If AQI is unavailable, releases the lock and exits.
+### 3. AQS Health Check
+- Performs a health check on the AQS service before processing files.
+- If AQS is unavailable, releases the lock and exits.
 
 ### 4. Top-of-the-Hour Data Pull Down
 - Checks if the current system time is at the top of the hour (minute == 0).
-- If true, triggers a data refresh from AQI by calling `fetchAQSSData`.
+- If true, triggers a data refresh from AQS by calling `fetchAQSSData`.
 
 ### 5. Rollback Check
 - Checks for files that need to be rolled back (e.g., due to partial or failed imports).
@@ -168,15 +168,15 @@ The beginFileValidation method is a scheduled cron job that runs every minute. I
 
 ## Key Features
 - **Locking:** Ensures only one file processing operation runs at a time.
-- **Health Checks:** Prevents file processing if AQI is down.
+- **Health Checks:** Prevents file processing if AQS is down.
 - **Maintenance Window:** Skips file processing during scheduled maintenance.
 - **Batch Operations:** Handles rollbacks and deletions before new file processing.
-- **Data Refresh:** Automatically refreshes code tables and reference data from AQI at the top of every hour.
+- **Data Refresh:** Automatically refreshes code tables and reference data from AQS at the top of every hour.
 - **Logging:** Provides detailed logs for each step and decision point.
 
 
 ## Error Handling
-- If any step fails (e.g., AQI is down, lock cannot be acquired), the job logs the error and exits gracefully.
+- If any step fails (e.g., AQS is down, lock cannot be acquired), the job logs the error and exits gracefully.
 - All operations are wrapped in try/catch blocks to ensure errors do not crash the cron job.
 
 # Deletions
