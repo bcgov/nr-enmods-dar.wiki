@@ -132,18 +132,44 @@ The generated activity name would be:
 
 Queuing is managed by [fileSubmissionsService](https://github.com/bcgov/nr-enmods-dar/blob/main/backend/src/file_submissions/file_submissions.service.ts). When a file is uploaded, it is assigned a status of "QUEUED" and stored in the database.
 
-The service provides methods to:
+The beginFileValidation method is a scheduled cron job that runs every minute. Its primary responsibility is to manage the lifecycle of file processing, including validation, rollback, deletion, and triggering data refreshes from the AQS system. It ensures that files are processed in a controlled, safe, and consistent manner, respecting system maintenance windows and external service health.
 
-- Retrieve all queued files
-- Retrieve files marked for rollback
-- Retrieve files marked for deletion
+## Workflow Steps
 
-Queued files are processed in order, and their status is updated as they move through validation and import steps.
+### 1. Maintenance Window Check
+- If a maintenance window is active, file processing is skipped and a warning is logged.
+
+### 2. Acquire File Processing Lock
+- Attempts to acquire a lock for file processing to prevent concurrent operations.
+- If the lock cannot be acquired, the function exits.
+
+### 3. AQI Health Check
+- Performs a health check on the AQI service before processing files.
+- If AQI is unavailable, releases the lock and exits.
+
+### 4. Top-of-the-Hour Data Pull Down
+- Checks if the current system time is at the top of the hour (minute == 0).
+- If true, triggers a data refresh from AQI by calling `fetchAQSSData`.
+
+### 5. Rollback Check
+- Checks for files that need to be rolled back (e.g., due to partial or failed imports).
+- If rollback files are found, processes them and logs the outcome.
+- If no rollback files, continues to deletion check.
+
+### 6. Deletion Check
+- Checks for files queued for deletion. These files have the status of `DEL QUEUED` in the database.
+- If deletion files are found, processes them and logs the outcome.
+- If no deletion files, continues to file validation.
+
+### 7. File Validation Queue
+- Checks for files queued for validation. These files have status of `QUEUED` in the database.
+- If no files are found, logs that there are no files to process, releases the lock, and exits.
+- If files are found, processes them one at a time using `processFiles`.
 
 # Deletions
-Users with the EDT Delete or EDT Admin roles are authorized to perform delete operations on uploaded files. A "delete" refers specifically to the removal of data that was inserted into AQI via a submission file — it does not delete the file itself AND it does not delete records coming from other sources (other submission files or manual inserts into AQS). When an authorized user clicks the delete icon next to a file with the status “SUBMITTED,” that file is placed into a deletion queue with the status "DEL QUEUED". 
+Users with the EDT Delete or EDT Admin roles are authorized to perform delete operations on uploaded files. A "delete" refers specifically to the removal of data that was inserted into AQS via a submission file — it does not delete the file itself AND it does not delete records coming from other sources (other submission files or manual inserts into AQS). When an authorized user clicks the delete icon next to a file with the status “SUBMITTED,” that file is placed into a deletion queue with the status "DEL QUEUED". 
 
-This queue is checked every five minutes. If any files are found in the queue, the deletion process begins. During this time, the submission queue is paused to prevent potential race conditions between data insertion and deletion. 
+This queue is checked as part of `beginFileValidation`. If any files are found in the queue, the deletion process begins. During this time, the submission queue is paused to prevent potential race conditions between data insertion and deletion. 
 
 When a file is successfully submitted, EDT keep track of all the GUIDs that were created via this file during the submission process. So, a delete operation, will prompt EDT to search for these saved GUIDs. Once the GUIDs have been identified, EDT deletes the data in reverse hierarchical order — starting with Observations, followed by Specimens, Activities, and finally Field Visits. It is important to note that the deletion runs in a sequential order, i.e., it will delete all the observations one GUID at a time, then all specimens one GUID at a time, etc.
 
