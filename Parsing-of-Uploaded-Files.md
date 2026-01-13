@@ -166,6 +166,19 @@ The beginFileValidation method is a scheduled cron job that runs every minute. I
 - If no files are found, logs that there are no files to process, releases the lock, and exits.
 - If files are found, processes them one at a time using `processFiles`.
 
+## Key Features
+- **Locking:** Ensures only one file processing operation runs at a time.
+- **Health Checks:** Prevents file processing if AQI is down.
+- **Maintenance Window:** Skips file processing during scheduled maintenance.
+- **Batch Operations:** Handles rollbacks and deletions before new file processing.
+- **Data Refresh:** Automatically refreshes code tables and reference data from AQI at the top of every hour.
+- **Logging:** Provides detailed logs for each step and decision point.
+
+
+## Error Handling
+- If any step fails (e.g., AQI is down, lock cannot be acquired), the job logs the error and exits gracefully.
+- All operations are wrapped in try/catch blocks to ensure errors do not crash the cron job.
+
 # Deletions
 Users with the EDT Delete or EDT Admin roles are authorized to perform delete operations on uploaded files. A "delete" refers specifically to the removal of data that was inserted into AQS via a submission file — it does not delete the file itself AND it does not delete records coming from other sources (other submission files or manual inserts into AQS). When an authorized user clicks the delete icon next to a file with the status “SUBMITTED,” that file is placed into a deletion queue with the status "DEL QUEUED". 
 
