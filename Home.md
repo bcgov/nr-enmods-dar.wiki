@@ -169,6 +169,11 @@ Referring to the section that provides details on how activity names are created
 
 All of these solutions allow EDT to create two activities one for the regular lab results and a second for the surrogate results which eliminates the duplication problem.
 
+## AQS in poisoned state
+There is a chance that when AQS is under heavy load it can get into a poisoned state. This poisoned state has been confirmed to be caused by multiple delete requests running concurrently. As a result of this poisoned state, EDT will begin to reject a lot of data and have some inconsistent behavior. 
+
+The inconsistency is in how the error messages from AQS are reported back. During the poisoned state, the error messages are in a different format to what EDT is known to read, and, as a result, EDT will not be able to parse the error message. This means that there will be issues in formulating the error log file as well as generating the email that needs to be sent out. Ultimately, the user will not receive and email nor will they be able to download the log file.
+
 # Notifications
 After a file completes processing, the importer will send out a few email notifications. One email notification is sent out to the user who submitted the file and the other emails are sent out to each unique ministry contact listed in the import file. These emails are being sent from `enmodshelp@gov.bc.ca`.
 
