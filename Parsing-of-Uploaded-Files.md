@@ -210,6 +210,8 @@ This document outlines all the validation rules and data cleaning logic implemen
 - **Fields:** `DepthUpper`, `DepthLower`, `ResultValue`, `MethodDetectionLimit`, `MethodReportingLimit`, `LabArrivalTemperature`
 - **Rules:**
   - Must be valid numbers (integer or float).
+  - Result values are not ALWAYS numerical, they can be categorical (values are TEXT). This is because some Observed Properties require categorical result values.
+  - Result values can also be blank. 
 
 ### 1.3. Unit Fields
 - **Fields:** `ResultUnit`, `Depth Unit`
@@ -226,7 +228,9 @@ This document outlines all the validation rules and data cleaning logic implemen
 - **CompositeStat:**
   - If present, must be valid for the given `DataClassification`.
 - **FieldFiltered:**
-  - For `LAB` or `SURROGATE_RESULT`, must be blank.
+  - Optional for `LAB` or `SURROGATE_RESULT`, otherwise must be blank.
+- **TissueType:**
+  - Optional for `LAB` or `SURROGATE_RESULT`.
 - **SourceOfRoundedValue, RoundedValue, RoundingSpecification:**
   - If `SourceOfRoundedValue` is provided, `RoundedValue` and `RoundingSpecification` must be consistent with its value.
 - **QCType, TissueType, SpecimenName:**
