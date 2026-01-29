@@ -25,7 +25,7 @@ The importer parses the upload file and reads it row by row. For each row, the i
 17. Sampling Context Tags -> aqi_context_tags
 18. Extended Attributes -> aqi_extended_attributes
 
-From the 18 tables aforementioned, it is important to know that 4 of these tables are hardcoded as they do not have a corresponding list in AQS. An SQL script would need to be executed in order to update these tables to match what is accepted by AQS. The four tables are as follows:
+From the 18 tables aforementioned, it is important to know that 3 of these tables are hardcoded as they do not have a corresponding list in AQS. An SQL script would need to be executed in order to update these tables to match what is accepted by AQS. The four tables are as follows:
 
 1. Data Classification -> aqi_data_classifications
 2. Preservative -> aqi_preservatives
@@ -94,6 +94,8 @@ A caveat here is that, the hourly pull down **DOES NOT** account for list items 
 In order to avoid the desync between the EDT database and AQS reference lists, there is a maintenance window of 12am - 4am every day. In this maintenance window, when EDT is free (i.e., not processing any files), EDT will delete **ALL** the data in the 14 database tables and re-create them based on what is in AQS. Essentially, it is doing a data refresh to stay up-to-date with AQS.
 
 The maintenance window is 4 hours long to give EDT enough time every day to perform the data refresh. If files are being processed during the window, then EDT will wait for the current file to finish, and, before going to the next file, it will do the data refresh. However, if a file takes a very long time and not completed by 4am, then the refresh will not commence and will be scheduled to run the next day. Similarly, during the maintenance window, before doing the refresh, EDT will do a health check on AQS. If AQS' health check fails, then EDT will keep polling the health check until it comes back as "safe". Only when the health check passes will EDT do the refresh. That said, if the health check keeps failing until 4am, the maintenance window will have passed and the refresh will not commence until the next day.
+
+Lastly, if the data refresh begins smoothly without any delays is completed before the 4 hour time frame, then the process lock will be released AS SOON AS the refresh operation completes.
 
 # EDT API
 EDT offers an API that can be used instead of having to use the GUI. In order to get the API key, the user must ask an admin user to to create a key for them. The details on how an admin user can generate this API key can be found in the full user guide in section 6. 
