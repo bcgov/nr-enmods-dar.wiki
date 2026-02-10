@@ -174,6 +174,12 @@ The beginFileValidation method is a scheduled cron job that runs every minute. I
 - **Data Refresh:** Automatically refreshes code tables and reference data from AQS at the top of every hour.
 - **Logging:** Provides detailed logs for each step and decision point.
 
+## Imported Data
+It should be noted that the when the observation data has been inserted, the extended attribute of `Upload File Name` is not the same as the file name the user uploads. The only difference here is that at the end of the file name, there is a GUID that is appended. For example, if the filename is `myUploadFile.csv` then the extended attribute for the Upload File Name would be `myUploadFile-131a1db0-31fd-4aed-95ba-fc63e809dcfa.csv`.
+
+Having the GUID appended to the name helps the importer know what data needs to be deleted if a delete has been requested. For example, if the user uploads two files with the same name but different data and they wish to delete data related to only one file, then, not having the GUID would delete the data related to both the files. However, because that GUID is unique to each file submission, adding that to the filename would ensure the data being deleted is related to that file only.
+
+Once the data is in AQS, a user can search for observations against this extended attribute (Upload File Name). They can search via the original file name, i.e., `myUploadFile`. This will result in retrieving ALL observations that have `myUploadFile` in the Upload File Name. What this means is that if two files were uploaded with the same name then all observations for both of those files will be returned. However, if the user wants to find the correct GUID for the file they want to search for, they will have to manually follow the data hierarchy and compare it to the original file upload. Once they have found the correct one on AQS, they can copy the value in the Upload File Name extended attribute and use that for their search.
 
 ## Error Handling
 - If any step fails (e.g., AQS is down, lock cannot be acquired), the job logs the error and exits gracefully.
