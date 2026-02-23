@@ -1,6 +1,15 @@
 # User Sessions
 When a user logs into the system they are given an AUTH token, the expiry of this token is 5 minutes, after which the token will be invalidated and the user will need to sign back in. To avoid asking the user log in every 5 minutes, EDT uses refresh tokens. Every 30 seconds EDT will check if the AUTH token will expire in the next 60 seconds, if the result of that check is `true` then EDT will use the refresh token to extend the expiry of the AUTH token. The refresh token has an expiry of 30 minutes, however, if the user keeps performing actions on the application then they can have a valid session indefinitely. 
 
+# Dashboard Screen
+On the dashboard screen, a logged in user is able to search for uploaded files via a submitter agency or the submitter username (among other filters). If the logged in user a non-admin IDIR user, then, they will be able to see ALL IDIR users registered to EDT in the submitter username dropdown. Additionally, because IDIR users do not have an agency, they themselves are the agency, and so, a non-admin IDIR user will be able to see ALL agencies in the dropdown.
+
+Furthermore, a non-admin BCeID user is logged in, then, they will ONLY see BCeID users that are in the same organization/agency as them. As for the submitter agency dropdown, it will have only one option and that would be the agency the logged in user is a member of.
+
+Lastly, the above two cases DO NOT apply if the logged in user is an admin. In this case, they will be able to see ALL agencies and ALL users that have access to EDT.
+
+Another point to note is that, when a user selects an agency from the submitter agency dropwdown, the submitter username dropdown WILL NOT auto filter the results. The opposite is also true -- choosing a user in the dropdown will not auto filter the agency dropdown.
+
 # Validation
 This section will go over some of the local validation rules that the import puts the file through when it is uploaded. It is a high-level description of the first step of the validation process. When looking at the code, all of these steps are in the function called `localValidation`. Additionally, EDT also splits the import file into an observation file which is then sent to the observations API for validation which is handled by AQS.
 
