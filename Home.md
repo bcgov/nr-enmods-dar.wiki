@@ -216,6 +216,7 @@ If admins wish to clean out the submissions list screen before major releases, t
 
 Before getting into the instructions, ensure that you have a database management tool installed on your workstation (DBeaver is recommended), along with this tool, you will need to ensure you have access to EDT in OpenShift ( https://console.apps.silver.devops.gov.bc.ca/k8s/cluster/projects/b9dd81-test ).
 
+## Connecting to OpenShift Command-Line Tools
 Once you have confirmed that you have access to OpenShift, please login and follow the images below for the next steps.
 
 <img width="2552" height="516" alt="2026-02-24 08_50_25-secure - File Explorer" src="https://github.com/user-attachments/assets/1c308795-e3dd-4a6c-b27e-27138ac2c863" />
@@ -234,6 +235,7 @@ Once you have copied this command, open a Terminal session on your machine and i
 
 Once you have installed the OC command line tools, paste the command copied from the image above. When you paste the command you should be connected to openshift via the terminal, here you will be shown all the projects you have access to. If you wish to switch projects, run the command `oc project project-name`.
 
+## Connecting to the database
 For this documentation, we will consider EDT-TEST (b9dd81-TEST).
 Run the following commands: 
 1. oc get pods -- this will return 3 items, copy the name of the item which includes the work `bitnami` -- the name should be `nr-enmods-dar-test-bitnami-pg-0`
@@ -254,6 +256,21 @@ Now, you can run SQL commands in this script. For cleaning out the submission li
 
 To run the command, you can either press "Control + Enter" on your keyboard, or click on the orange play button.
 
+# Downloading temporary Observation files
+In order to "download" the temporary observation file for troubleshooting, follow the instructions below.
+
+Follow the steps defined in the section: `Connecting to OpenShift Command-Line Tools`. Once you are connected to OpenShift in the terminal session. You can run the following commands to copy over a specific file. Note that in order to do this you will have to know the name of the file you wish to download. In the case of EDT this includes that GUID that is attached to the file so it may be a little challenging/confusing finding the right file.
+
+1.`oc get pods` -- will list all the pods running for EDT. Copy the name for the backend pod, it should be something like `nr-enmods-dar-test-backend-c6bd55959-rqjx5`
+2. `oc exec -it nr-enmods-dar-test-backend-c6bd55959-rqjx5 -- /bin/bash` -- this will connect you to the pod itself
+3. `cd src/tempObsFiles` -- this will take you to the directory where the temporary files are stored
+4. `ls -la` -- this will list all the files in the directory.
+5. Find the correct file you wish to download, highlight the name with your mouse and press `Control+C` or `Command+C` to copy the name.
+6. `exit` -- this will take you back 
+7. ` oc cp nr-enmods-dar-test-backend-c6bd55959-rqjx5:src/tempObsFiles/obs-EMS-LULU-4-2025-7f87c5c2-b477-49a6-90e9-8056e43dd757.csv ./Downloads/obsFile.csv` -- this command will copy the file from the `src/tempObsFiles` directory into your machines `Downloads` folder with the name `obsFile.csv`
+> a. The general format for this command is `oc cp <pod-name-from-step-1>:<path-to-file-with-filename> <local-path-to-save-with-filename>`
+
+Once you run step number 7, you can go to your downloads folder and the file will be there for you to view.
 
 # Restarting EDT
 If EDT seems to have a large queue and it looks like no files from the queue are being picked up for processing, a good place to begin diagnosing the issue would be to log into OpenShift and look at the logs.
