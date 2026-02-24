@@ -211,6 +211,50 @@ This is required only for the following references lists:
 
 Furthermore, when editing existing units or adding new ones to AQS, the system admin must ensure that the name field MUST include a hyphen. When EDT does the data refresh, it will look for this name field and split it at the hyphen, the value before the hyphen is stored in the database table (aqi_units) as the edt_unit column. This column is used to validate the units entered by the user. Essentially, this is done so that a data file can have units like m2 instead of m² saving the data submitter the effort of trying to add the superscripts. Thus, when adding/editing units, the "name" field in AQS would look like "m2 - Square metres".
 
+# Cleaning Submission Lists
+If admins wish to clean out the submissions list screen before major releases, they can do so by connecting to the database and updated the database table. Below you will find instructions on how to do this.
+
+Before getting into the instructions, ensure that you have a database management tool installed on your workstation (DBeaver is recommended), along with this tool, you will need to ensure you have access to EDT in OpenShift ( https://console.apps.silver.devops.gov.bc.ca/k8s/cluster/projects/b9dd81-test ).
+
+Once you have confirmed that you have access to OpenShift, please login and follow the images below for the next steps.
+
+<img width="2552" height="516" alt="2026-02-24 08_50_25-secure - File Explorer" src="https://github.com/user-attachments/assets/1c308795-e3dd-4a6c-b27e-27138ac2c863" />
+
+In the image above, notice that the project name is "b9dd81-test", this is the TEST instance for EDT. If you want to go to the PROD instance, then click on "Projects" and you should see an option for "b9dd81-prod". The option will only be visible IF you have access to it, so ensure you have access to TEST and PROD. 
+
+Once you click on "Command Line Tools" it will take you to a new page, the image below shows the next steps.
+
+<img width="2554" height="283" alt="image" src="https://github.com/user-attachments/assets/8bde29eb-ec30-4da8-a9da-aeb5b18f3e15" />
+
+When you click on "Copy Command", it will take you to another page (see below). On this new page, click on "Display Token" and you will be shown the options as seen below. 
+
+<img width="1575" height="349" alt="image" src="https://github.com/user-attachments/assets/7c2f9662-fca6-44d3-9991-49c680308fb5" />
+
+Once you have copied this command, open a Terminal session on your machine and install the OC command line tools by following the instructions here: https://docs.okd.io/4.18/cli_reference/openshift_cli/getting-started-cli.html 
+
+Once you have installed the OC command line tools, paste the command copied from the image above. When you paste the command you should be connected to openshift via the terminal, here you will be shown all the projects you have access to. If you wish to switch projects, run the command `oc project project-name`.
+
+For this documentation, we will consider EDT-TEST (b9dd81-TEST).
+Run the following commands: 
+1. oc get pods -- this will return 3 items, copy the name of the item which includes the work `bitnami` -- the name should be `nr-enmods-dar-test-bitnami-pg-0`
+2. Once the name is copied, run copy and run this command: `oc port-forward nr-enmods-dar-test-bitnami-pg-0 5434:5432`
+
+With the two commands above, you are able to connect to the database and can now establish a connection on DBeaver. See image below
+
+<img width="1598" height="871" alt="image" src="https://github.com/user-attachments/assets/07bfc7da-695b-41bb-be0a-4a8a5c8cfb1a" />
+
+Follow the image below to fill in the details.
+
+<img width="846" height="621" alt="image" src="https://github.com/user-attachments/assets/8660e6f7-dfa6-4cb2-bc3b-0f92bfbeaede" />
+
+Once everything has been filled in, click on "Finish" and you should be connected to the database. Once connected, you will see an entry for the connection on the left hand side of the DBeaver application. Right-click on the connect and select the option "SQL Editor" --> "Open SQL Script".
+
+Now, you can run SQL commands in this script. For cleaning out the submission list screen, please paste the following command: 
+`update enmods.file_submission set active_ind = false;`
+
+To run the command, you can either press "Control + Enter" on your keyboard, or click on the orange play button.
+
+
 # Restarting EDT
 If EDT seems to have a large queue and it looks like no files from the queue are being picked up for processing, a good place to begin diagnosing the issue would be to log into OpenShift and look at the logs.
 
