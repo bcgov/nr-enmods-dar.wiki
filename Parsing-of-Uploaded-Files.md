@@ -246,6 +246,9 @@ This document outlines all the validation rules and data cleaning logic implemen
 - Only one visit per location per day is allowed.
 - Visit/activity existence is checked via API calls; duplicates or missing records are flagged.
 
+### 1.7. Detection Condition
+- Allow Result Value and Result Unit to be null when detection condition is `PRESENT` and if medium is Animal -  * OR Plant - * 
+- Do not allow detection condition `PRESENT` if medium is NOT Animal - * or Plant - *
 ---
 
 ## 2. Data Cleaning Based on Data Classification
