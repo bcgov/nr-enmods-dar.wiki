@@ -198,8 +198,9 @@ In simple terms, this approach ensures that child records are deleted before the
 
 This document outlines all the validation rules and data cleaning logic implemented in `file_parse_and_validation.service.ts` for the file import and processing routines. It includes both field-level validation and data cleaning based on data classification.
 
-CSV and Excel files are accepted regardless of file extension capitalization.
-Unsupported file types are rejected with the message: `Invalid file type ${originalFileName}. Only .xlsx or .csv files are acceptable.`
+CSV and Excel files are accepted regardless of file extension capitalization. 
+Unsupported file types are rejected with the message: 'Invalid file type {filename}. Only .xlsx and .csv files are acceptable.'
+
 ---
 
 ## 1. Field-Level Validation Rules
