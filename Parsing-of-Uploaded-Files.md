@@ -202,6 +202,14 @@ CSV and Excel files are accepted regardless of file extension capitalization.
 - Unsupported file types are rejected with the message: 'Invalid file type {filename}. Only .xlsx and .csv files are acceptable.'
 - Corrupted file will be rejected with error message: ' {fileNameFromUser}  is an unrecognized format or is corrupted. If this your first time seeing this error re-save your file as .csv or .xlsx and try again.'
 
+
+When CSV or XLSX file is upload with additional columns it would be rejected with error message: 
+ERROR: Row 1: Header - Invalid number of headers. Missing, misplaced, and extra headers detected. See details below:
+Missing headers: ...
+Misplaced headers: ...
+Extra headers: ...
+
+
 ---
 
 ## 1. Field-Level Validation Rules
