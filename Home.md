@@ -239,7 +239,7 @@ Once you have installed the OC command line tools, paste the command copied from
 For this documentation, we will consider EDT-TEST (b9dd81-TEST).
 Run the following commands: 
 1. oc get pods -- this will return 3 items, copy the name of the item which includes the work `bitnami` -- the name should be `nr-enmods-dar-test-bitnami-pg-0`
-2. Once the name is copied, run copy and run this command: `oc port-forward nr-enmods-dar-test-bitnami-pg-0 5434:5432`
+2. Once the name is copied, run copy and run this command: `oc port-forward nr-enmods-dar-test-bitnami-pg-0 5432:5432`
 
 With the two commands above, you are able to connect to the database and can now establish a connection on DBeaver. See image below
 
