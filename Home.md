@@ -113,7 +113,9 @@ At a high-level, a user can use this API similar to curl command or if wanted to
 
 The API has a usage limit which can be updated via an openshift environment variable (`API_KEY_RATE_LIMIT_PER_WINDOW`). This environment variable defines how many times an API can be used within a window. The reason for this is to prevent API users from overloading the system with file submissions. If an API user attempts to make a submission that exceeds the per window limit, they will be given an error message of `Rate limit exceeded`.
 
-Currently the rate limit is 10 files per 5 minutes. In order to change the number of files allowed in the time window, the admin user can update the environment variable mentioned above. However, if they wish to update the time window itself, they will need to update the environment variable named `API_KEY_RATE_LIMIT_WINDOW_MINUTES`.
+Currently the rate limit is 15 files per 5 minutes. In order to change the number of files allowed in the time window, the admin user can update the environment variable mentioned above. However, if they wish to update the time window itself, they will need to update the environment variable named `API_KEY_RATE_LIMIT_WINDOW_MINUTES`.
+
+Note: The environment variables named here are stored as "Secrets" in the EDT openshift application.
 
 ## Generating API Token
 Creating/Revoking/Viewing API key stats requires connecting to the database in the OpenShift environment. To connect to the database:
